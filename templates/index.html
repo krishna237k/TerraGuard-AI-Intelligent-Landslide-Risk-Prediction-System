@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NER-SAFESLOPE | Landslide Intelligence</title>
+    <meta name="description" content="AI-powered landslide risk monitoring and prediction platform">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+<div class="app-shell">
+
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-mark">NS</div>
+            <div>
+                <div class="brand-name">NER-SAFESLOPE</div>
+                <div class="brand-sub">AI Disaster Intelligence Platform</div>
+            </div>
+        </div>
+
+        <nav class="nav">
+            <a class="active" href="#overview">Overview</a>
+            <a href="#prediction">Risk Prediction</a>
+            <a href="#map">Risk Map</a>
+            <a href="#reports">Reports</a>
+        </nav>
+
+        <div class="system-status">
+            <span class="pulse"></span>
+            <span>AI SYSTEM ONLINE</span>
+        </div>
+    </header>
+
+    <main>
+
+        <section id="overview" class="hero section">
+            <div class="hero-copy">
+                <div class="eyebrow"><span></span> NORTH EASTERN REGION • REAL-TIME READINESS</div>
+                <h1>Predict risk.<br><em>Protect communities.</em></h1>
+                <p>
+                    An AI-powered platform for monitoring landslide-prone zones,
+                    assessing environmental risk and supporting faster disaster response.
+                </p>
+                <div class="hero-actions">
+                    <button class="btn btn-primary" onclick="scrollToSection('prediction')">
+                        Run Risk Assessment <span>→</span>
+                    </button>
+                    <button class="btn btn-ghost" onclick="scrollToSection('map')">
+                        Explore Risk Map
+                    </button>
+                </div>
+            </div>
+
+            <div class="hero-card">
+                <div class="hero-card-top">
+                    <span>MODEL STATUS</span>
+                    <span class="tag">XGBOOST</span>
+                </div>
+                <div class="score-ring">
+                    <div>
+                        <strong id="heroScore">--</strong>
+                        <span>RISK SCORE</span>
+                    </div>
+                </div>
+                <div class="hero-card-bottom">
+                    <span>Live prediction engine</span>
+                    <span id="heroRisk">READY</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="stats-grid section">
+            <div class="stat-card">
+                <div class="stat-icon">◉</div>
+                <div>
+                    <span>Monitored Zones</span>
+                    <strong>1,248</strong>
+                    <small class="positive">↑ 8.4% coverage</small>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⌁</div>
+                <div>
+                    <span>High Risk Zones</span>
+                    <strong id="highRiskCount">87</strong>
+                    <small class="danger">Requires attention</small>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">☁</div>
+                <div>
+                    <span>Rainfall Alert</span>
+                    <strong>Heavy</strong>
+                    <small>Next 24 hours</small>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">↗</div>
+                <div>
+                    <span>Model ROC-AUC</span>
+                    <strong id="modelAuc">--</strong>
+                    <small>From validation notebook</small>
+                </div>
+            </div>
+        </section>
+
+        <section id="prediction" class="section prediction-layout">
+            <div class="section-heading">
+                <div>
+                    <div class="eyebrow"><span></span> AI RISK ENGINE</div>
+                    <h2>Assess a location</h2>
+                    <p>Enter environmental and terrain conditions to generate an AI-based risk estimate.</p>
+                </div>
+                <div class="location-chip">● NER REGION</div>
+            </div>
+
+            <div class="prediction-grid">
+                <form id="predictionForm" class="form-card">
+
+                    <div class="form-section">
+                        <div class="form-title"><span>01</span> Weather & Rainfall</div>
+                        <div class="input-grid">
+                            <label>Rainfall — 24h
+                                <div class="input-wrap"><input name="Rainfall_mm" type="number" step="any" value="120"><span>mm</span></div>
+                            </label>
+                            <label>Rainfall — 3 days
+                                <div class="input-wrap"><input name="Rainfall_3Day" type="number" step="any" value="250"><span>mm</span></div>
+                            </label>
+                            <label>Rainfall — 7 days
+                                <div class="input-wrap"><input name="Rainfall_7Day" type="number" step="any" value="400"><span>mm</span></div>
+                            </label>
+                            <label>Temperature
+                                <div class="input-wrap"><input name="Temperature_C" type="number" step="any" value="25"><span>°C</span></div>
+                            </label>
+                            <label>Humidity
+                                <div class="input-wrap"><input name="Humidity_percent" type="number" step="any" value="80"><span>%</span></div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <div class="form-title"><span>02</span> Terrain & Geography</div>
+                        <div class="input-grid">
+                            <label>Slope angle
+                                <div class="input-wrap"><input name="Slope_Angle" type="number" step="any" value="30"><span>°</span></div>
+                            </label>
+                            <label>Elevation
+                                <div class="input-wrap"><input name="Elevation_m" type="number" step="any" value="850"><span>m</span></div>
+                            </label>
+                            <label>Aspect
+                                <div class="input-wrap"><input name="Aspect" type="number" step="any" value="180"><span>°</span></div>
+                            </label>
+                            <label>Distance to road
+                                <div class="input-wrap"><input name="Distance_to_Road_m" type="number" step="any" value="500"><span>m</span></div>
+                            </label>
+                            <label>Proximity to water
+                                <div class="input-wrap"><input name="Proximity_to_Water" type="number" step="any" value="250"><span>m</span></div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <div class="form-title"><span>03</span> Soil & Geotechnical</div>
+                        <div class="input-grid">
+                            <label>Soil saturation
+                                <div class="input-wrap"><input name="Soil_Saturation" type="number" step="any" value="0.70"><span>ratio</span></div>
+                            </label>
+                            <label>Soil moisture
+                                <div class="input-wrap"><input name="Soil_Moisture_Content" type="number" step="any" value="0.60"><span>ratio</span></div>
+                            </label>
+                            <label>Pore-water pressure
+                                <div class="input-wrap"><input name="Pore_Water_Pressure_kPa" type="number" step="any" value="50"><span>kPa</span></div>
+                            </label>
+                            <label>Soil pH
+                                <div class="input-wrap"><input name="Soil_pH" type="number" step="any" value="6.5"><span>pH</span></div>
+                            </label>
+                            <label>Soil erosion rate
+                                <div class="input-wrap"><input name="Soil_Erosion_Rate" type="number" step="any" value="2"><span>index</span></div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <div class="form-title"><span>04</span> Vegetation & Historical Signals</div>
+                        <div class="input-grid">
+                            <label>NDVI index
+                                <div class="input-wrap"><input name="NDVI_Index" type="number" step="any" value="0.55"><span>index</span></div>
+                            </label>
+                            <label>Vegetation cover
+                                <div class="input-wrap"><input name="Vegetation_Cover" type="number" step="any" value="60"><span>%</span></div>
+                            </label>
+                            <label>Historical landslides
+                                <div class="input-wrap"><input name="Historical_Landslide_Count" type="number" step="any" value="2"><span>events</span></div>
+                            </label>
+                            <label>Earthquake activity
+                                <div class="input-wrap"><input name="Earthquake_Activity" type="number" step="any" value="0"><span>index</span></div>
+                            </label>
+                            <label>Soil strain
+                                <div class="input-wrap"><input name="Soil_Strain" type="number" step="any" value="0.10"><span>index</span></div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary predict-btn" type="submit">
+                        <span>Run AI Risk Prediction</span><b>→</b>
+                    </button>
+                    <div id="formMessage" class="form-message"></div>
+                </form>
+
+                <aside class="result-card" id="resultCard">
+                    <div class="result-header">
+                        <span>AI ASSESSMENT</span>
+                        <span id="resultStatus" class="tag">READY</span>
+                    </div>
+
+                    <div class="result-main">
+                        <div class="big-score" id="riskScore">--</div>
+                        <div class="score-label">RISK SCORE / 100</div>
+                        <div class="risk-badge" id="riskBadge">Awaiting assessment</div>
+                    </div>
+
+                    <div class="meter">
+                        <div id="riskMeter"></div>
+                    </div>
+
+                    <div class="result-details">
+                        <div><span>Prediction</span><strong id="predictionText">—</strong></div>
+                        <div><span>Probability</span><strong id="probabilityText">—</strong></div>
+                        <div><span>Engine</span><strong>XGBoost</strong></div>
+                    </div>
+
+                    <div class="warning-box">
+                        <strong>Decision support</strong>
+                        <p id="warningText">Run an assessment to receive a risk interpretation.</p>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <section id="map" class="section">
+            <div class="section-heading">
+                <div>
+                    <div class="eyebrow"><span></span> GEOSPATIAL INTELLIGENCE</div>
+                    <h2>Regional risk map</h2>
+                    <p>Prototype visualization of monitored zones. Connect to PostGIS/Leaflet for live GIS data.</p>
+                </div>
+                <div class="map-controls">
+                    <button class="map-filter active">All</button>
+                    <button class="map-filter high">High</button>
+                    <button class="map-filter moderate">Moderate</button>
+                    <button class="map-filter low">Low</button>
+                </div>
+            </div>
+
+            <div class="map-card">
+                <div class="map-grid">
+                    <div class="map-road road-a"></div>
+                    <div class="map-road road-b"></div>
+                    <div class="map-river"></div>
+                    <div class="map-hill h1"></div>
+                    <div class="map-hill h2"></div>
+                    <div class="map-hill h3"></div>
+
+                    <div class="marker critical m1"><span>●</span><b>Critical</b></div>
+                    <div class="marker high m2"><span>●</span><b>High</b></div>
+                    <div class="marker high m3"><span>●</span><b>High</b></div>
+                    <div class="marker moderate m4"><span>●</span><b>Moderate</b></div>
+                    <div class="marker low m5"><span>●</span><b>Low</b></div>
+
+                    <div class="map-label label-a">Sikkim</div>
+                    <div class="map-label label-b">Assam</div>
+                    <div class="map-label label-c">Arunachal Pradesh</div>
+
+                    <div class="map-overlay">
+                        <div><span class="dot critical-dot"></span> Critical</div>
+                        <div><span class="dot high-dot"></span> High</div>
+                        <div><span class="dot moderate-dot"></span> Moderate</div>
+                        <div><span class="dot low-dot"></span> Low</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="reports" class="section reports-section">
+            <div class="section-heading">
+                <div>
+                    <div class="eyebrow"><span></span> FIELD INTELLIGENCE</div>
+                    <h2>Citizen & field reports</h2>
+                    <p>Report cracks, slope movement, blocked roads or other warning signs.</p>
+                </div>
+                <button class="btn btn-primary" onclick="openReportModal()">+ New Report</button>
+            </div>
+
+            <div class="report-grid">
+                <div class="report-card">
+                    <div class="report-top"><span class="report-icon danger-bg">!</span><span class="status-pill critical-pill">CRITICAL</span></div>
+                    <h3>Slope movement detected</h3>
+                    <p>Upper road section • Heavy rainfall reported</p>
+                    <div class="report-meta"><span>2 hrs ago</span><span>Field Officer</span></div>
+                </div>
+
+                <div class="report-card">
+                    <div class="report-top"><span class="report-icon warning-bg">↗</span><span class="status-pill high-pill">HIGH</span></div>
+                    <h3>Road blockage</h3>
+                    <p>Remote village access road • Debris observed</p>
+                    <div class="report-meta"><span>5 hrs ago</span><span>Citizen Report</span></div>
+                </div>
+
+                <div class="report-card">
+                    <div class="report-top"><span class="report-icon info-bg">⌁</span><span class="status-pill moderate-pill">MODERATE</span></div>
+                    <h3>Surface cracks</h3>
+                    <p>Hill-side structure • Requires inspection</p>
+                    <div class="report-meta"><span>Yesterday</span><span>Field Officer</span></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <div><strong>NER-SAFESLOPE</strong> • AI Disaster Intelligence</div>
+        <div>Prototype for academic / internship demonstration</div>
+    </footer>
+</div>
+
+<div class="modal-backdrop" id="reportModal">
+    <div class="modal">
+        <button class="modal-close" onclick="closeReportModal()">×</button>
+        <div class="eyebrow"><span></span> FIELD REPORT</div>
+        <h2>Submit a hazard report</h2>
+        <p>Capture a field observation for the disaster-response workflow.</p>
+        <label>Report type
+            <select id="reportType">
+                <option>Slope movement</option>
+                <option>Surface cracks</option>
+                <option>Blocked road</option>
+                <option>Flooding</option>
+                <option>Infrastructure damage</option>
+            </select>
+        </label>
+        <label>Description
+            <textarea id="reportDescription" placeholder="Describe what you observed..."></textarea>
+        </label>
+        <label>Location
+            <input id="reportLocation" placeholder="Village / road / coordinates">
+        </label>
+        <button class="btn btn-primary full" onclick="submitReport()">Submit Field Report</button>
+        <div id="reportSuccess" class="form-message"></div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
